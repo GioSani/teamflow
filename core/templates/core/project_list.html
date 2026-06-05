@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>All Projects <span class="badge bg-secondary">{{ total_count }}</span></h1>
+        <a href="{% url 'core:project_create' %}" class="btn btn-primary">+ New Project</a>
+    </div>
+
+    <!-- Filter form — GET so filters appear in the URL -->
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-sm-6">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name...">
+        </div>
+        <div class="col-sm-4">
+            <select name="role" class="form-select">
+                <option value="">All projects</option>
+                <option value="owner"  {% if role == 'owner' %}selected{% endif %}>My projects (owner)</option>
+                <option value="member" {% if role == 'member' %}selected{% endif %}>Projects I joined</option>
+            </select>
+        </div>
+        <div class="col-sm-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+        </div>
+    </form>
+
+    {% if page_obj %}
+    <div class="row g-3">
+        {% for project in page_obj %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'core:project_detail' project.pk %}" class="text-decoration-none">{{ project.name }}</a>
+                    </h5>
+                    <p class="text-muted small">Owner: <strong>{{ project.owner.username }}</strong></p>
+                    {% if project.description %}<p class="card-text">{{ project.description|truncatewords:20 }}</p>{% endif %}
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <span class="text-muted small">{{ project.tasks.count }} task{{ project.tasks.count|pluralize }}</span>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'core:project_edit' project.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="{% url 'core:project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination controls -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Projects pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?q={{ q }}&role={{ role }}&page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?q={{ q }}&role={{ role }}&page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?q={{ q }}&role={{ role }}&page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">No projects yet. <a href="{% url 'core:project_create' %}">Create one!</a></div>
+    {% endif %}
+</div>
+{% endblock %}

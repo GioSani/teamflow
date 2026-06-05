@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-3">{{ title }}</h1>
+        <p class="lead fs-4 mb-4">{{ tagline }}</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'core:dashboard' %}" class="btn btn-light btn-lg me-2">My Dashboard</a>
+        <a href="{% url 'core:project_list' %}" class="btn btn-outline-light btn-lg">View Projects</a>
+        {% else %}
+        <a href="{% url 'core:register' %}" class="btn btn-light btn-lg me-2">Get Started</a>
+        <a href="{% url 'core:login' %}" class="btn btn-outline-light btn-lg">Login</a>
+        {% endif %}
+    </div>
+</section>
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row text-center g-3">
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="fs-1 fw-bold text-primary">{{ project_count }}</div>
+                    <div class="text-muted">Active Projects</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card">
+                    <div class="fs-1 fw-bold text-success">{{ task_count }}</div>
+                    <div class="text-muted">Total Tasks</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">What you can do with TeamFlow</h2>
+        <div class="row g-4">
+            <div class="col-md-4"><div class="card feature-card h-100 p-4 text-center"><h5 class="fw-bold mb-3">Manage Projects</h5><p class="text-muted">Create and organize team projects.</p></div></div>
+            <div class="col-md-4"><div class="card feature-card h-100 p-4 text-center"><h5 class="fw-bold mb-3">Track Tasks</h5><p class="text-muted">Create tasks with priorities and deadlines.</p></div></div>
+            <div class="col-md-4"><div class="card feature-card h-100 p-4 text-center"><h5 class="fw-bold mb-3">Team Collaboration</h5><p class="text-muted">Assign tasks to team members.</p></div></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
